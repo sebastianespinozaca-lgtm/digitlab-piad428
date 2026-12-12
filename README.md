@@ -76,6 +76,9 @@ ya compilado y el modelo entrenado en `java/modelo/modelo.bin`.
    java\evaluar.bat
    ```
 
+   Vuelve a calcular métricas sobre las 10 000 imágenes de prueba, así que
+   también necesita los archivos de MNIST en `java/datos/`.
+
 ### Opciones del motor
 
 ```

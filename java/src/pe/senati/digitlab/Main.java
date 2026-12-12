@@ -21,7 +21,7 @@ public final class Main {
         String exportar = null;
         boolean entrenar = false;
         boolean evaluar = false;
-        int epocas = 8;
+        int epocas = 10;
         int ocultas = 128;
         int lote = 32;
         int limiteTrain = 60000;
@@ -87,6 +87,7 @@ public final class Main {
         banner();
 
         if (entrenar) {
+            verificarDatos(datos, true);
             Mnist.Datos train = Mnist.cargar(
                     new File(datos, IMAGENES_TRAIN).getPath(),
                     new File(datos, ETIQUETAS_TRAIN).getPath(), limiteTrain);
@@ -128,6 +129,7 @@ public final class Main {
         }
 
         RedNeuronal red = Modelo.cargar(modelo);
+        verificarDatos(datos, false);
         Mnist.Datos test = Mnist.cargar(
                 new File(datos, IMAGENES_TEST).getPath(),
                 new File(datos, ETIQUETAS_TEST).getPath(), limiteTest);
@@ -139,6 +141,22 @@ public final class Main {
         if (exportar != null) {
             float[][] filas = Modelo.leerHistoria(historial);
             Exportador.exportar(exportar, red, test, metricas, filas, filas.length);
+        }
+    }
+
+    private static void verificarDatos(String carpeta, boolean entrenar) {
+        String[] necesarios = entrenar
+                ? new String[] {IMAGENES_TRAIN, ETIQUETAS_TRAIN, IMAGENES_TEST, ETIQUETAS_TEST}
+                : new String[] {IMAGENES_TEST, ETIQUETAS_TEST};
+        for (String archivo : necesarios) {
+            if (!new File(carpeta, archivo).isFile()) {
+                System.err.println("No se encontro el archivo: "
+                        + new File(carpeta, archivo).getPath());
+                System.err.println();
+                System.err.println("Descarga MNIST con descargar_datos.bat o pasa la carpeta");
+                System.err.println("donde estan los archivos IDX con --datos <carpeta>.");
+                System.exit(1);
+            }
         }
     }
 
