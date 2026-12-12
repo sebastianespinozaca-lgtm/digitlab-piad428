@@ -35,7 +35,7 @@ CONTENIDO
 ---------
 web\      página interactiva (HTML, CSS y JavaScript, sin dependencias)
 java\     motor Java: datos, red, métricas, modelo y exportador
-docs\     guion del video y presentación (PPTX y PDF)
+docs\     guion del video, presentación e informe (PPTX y PDF)
 README.md documentación técnica completa
 
 CRÉDITOS

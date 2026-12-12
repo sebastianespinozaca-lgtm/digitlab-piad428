@@ -34,7 +34,9 @@ lenguaje que ejecuta la multiplicación de matrices.
 | Aciertos / errores | 9 803 / 197 |
 
 La matriz de confusión completa, las curvas de entrenamiento y el análisis de
-errores están en la página web, sección **Resultados**.
+errores están en la página web, sección **Resultados**. El informe técnico de
+`docs/DigitLab_Informe.pdf` desarrolla la misma información con las fórmulas y
+las métricas por clase.
 
 ## Abrir la demo
 
@@ -149,6 +151,7 @@ web/
 docs/
   guion-video.md       guion de la presentación en video
   DigitLab_Presentacion.pptx / .pdf
+  DigitLab_Informe.pdf informe técnico de 8 páginas
 ```
 
 ## Recompilar
