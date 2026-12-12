@@ -1,0 +1,7 @@
+java/datos/
+java/out/
+java/fuentes.txt
+capturas/
+docs/render/
+docs/__pycache__/
+*.class

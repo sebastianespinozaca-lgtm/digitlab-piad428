@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DigitLab: reconocimiento de dígitos manuscritos con una red neuronal implementada en Java. Proyecto del curso PIAD-428.">
+  <title>DigitLab · Reconocimiento de dígitos con una red neuronal en Java</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <header class="barra">
+    <div class="barra-int">
+      <a class="marca" href="#demo" aria-label="DigitLab, ir al inicio">
+        <span class="marca-icono" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </span>
+        <span class="marca-texto">DIGIT<span>LAB</span></span>
+      </a>
+      <nav class="menu" aria-label="Secciones">
+        <a href="#demo" class="activo">Demo</a>
+        <a href="#modelo">Modelo</a>
+        <a href="#resultados">Resultados</a>
+      </nav>
+      <div class="curso">
+        <span class="punto"></span>
+        PIAD-428 · Java ML
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero" id="demo">
+      <div class="envoltura">
+        <div class="hero-texto">
+          <p class="kicker">RED NEURONAL · 784 — 128 — 10</p>
+          <h1>Dibuja un número.<br><span>La red lo lee.</span></h1>
+          <p class="bajada">
+            Un perceptrón multicapa entrenado con 55 000 imágenes de MNIST,
+            implementado en Java sin librerías de machine learning. Escribe un
+            dígito y mira cómo la red reparte sus probabilidades.
+          </p>
+          <div class="chips">
+            <span class="chip"><b id="chip-exactitud">98,03 %</b> exactitud</span>
+            <span class="chip"><b>10</b> épocas</span>
+            <span class="chip"><b>101 770</b> pesos</span>
+            <span class="chip chip-suave">Java 8 · sin dependencias</span>
+          </div>
+        </div>
+
+        <div class="demo-grid">
+          <div class="panel panel-lienzo">
+            <div class="panel-cabeza">
+              <span>LIENZO · 28 × 28</span>
+              <span class="estado"><i></i> en vivo</span>
+            </div>
+            <div class="lienzo-caja">
+              <canvas id="lienzo" width="280" height="280"
+                      aria-label="Lienzo para dibujar un dígito"></canvas>
+              <div class="lienzo-guia" id="guia" aria-hidden="true">
+                <span>Dibuja aquí</span>
+              </div>
+            </div>
+            <div class="lienzo-pie">
+              <button type="button" class="boton boton-tenue" id="limpiar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2m-8 0 1 13h8l1-13"/></svg>
+                Limpiar
+              </button>
+              <button type="button" class="boton boton-claro" id="ejemplo">
+                Cargar ejemplo
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel panel-pred">
+            <div class="panel-cabeza">
+              <span>SALIDA · SOFTMAX</span>
+              <span class="estado estado-ok"><i></i> modelo cargado</span>
+            </div>
+
+            <div class="prediccion">
+              <div class="prediccion-numero" id="digito" aria-live="polite">?</div>
+              <div class="prediccion-texto">
+                <small>Predicción</small>
+                <strong id="confianza">—</strong>
+                <p id="mensaje">Dibuja un dígito para empezar.</p>
+              </div>
+            </div>
+
+            <div class="barras" id="barras" aria-label="Probabilidad por dígito"></div>
+
+            <div class="vista-previa">
+              <div class="vista-caja">
+                <canvas id="vista" width="112" height="112"
+                        aria-label="Entrada normalizada de 28 por 28 píxeles"></canvas>
+              </div>
+              <div class="vista-texto">
+                <small>ENTRADA · 28 × 28</small>
+                <p>
+                  La red recibe 784 valores entre 0 y 1. El trazo se recorta,
+                  se escala a 20 × 20 y se centra por su centro de masa, igual
+                  que en MNIST.
+                </p>
+              </div>
+            </div>
+
+            <div class="prediccion-pie">
+              <span id="segunda">—</span>
+              <span id="verificado">Modelo verificado</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion pasos">
+      <div class="envoltura">
+        <p class="kicker">CÓMO FUNCIONA</p>
+        <h2>Del trazo a la probabilidad en cuatro pasos</h2>
+        <div class="pasos-grid">
+          <article class="paso">
+            <span class="paso-num">01</span>
+            <h3>Dibujas</h3>
+            <p>El lienzo captura el trazo en 280 × 280 píxeles y lo convierte a escala de grises.</p>
+          </article>
+          <article class="paso">
+            <span class="paso-num">02</span>
+            <h3>Se normaliza</h3>
+            <p>Se recorta el dígito, se lleva a 20 × 20 y se centra por su centro de masa en 28 × 28, como MNIST.</p>
+          </article>
+          <article class="paso">
+            <span class="paso-num">03</span>
+            <h3>Propaga</h3>
+            <p>784 entradas se combinan con 128 neuronas ReLU y luego con 10 salidas, una por dígito.</p>
+          </article>
+          <article class="paso">
+            <span class="paso-num">04</span>
+            <h3>Decide</h3>
+            <p>Softmax convierte las salidas en probabilidades; la más alta es la predicción.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion" id="modelo">
+      <div class="envoltura">
+        <p class="kicker">EL MODELO</p>
+        <h2>Una red pequeña, entrenada desde cero</h2>
+        <p class="intro">
+          Tres capas densas, 101 770 parámetros y retropropagación escrita a mano.
+          Nada de frameworks: solo arreglos, bucles y descenso de gradiente.
+        </p>
+
+        <div class="arquitectura" aria-label="Arquitectura de la red">
+          <div class="capa capa-entrada">
+            <span class="capa-etiqueta">ENTRADA</span>
+            <strong>784</strong>
+            <small>28 × 28 píxeles</small>
+          </div>
+          <div class="flecha" aria-hidden="true">→</div>
+          <div class="capa capa-oculta">
+            <span class="capa-etiqueta">OCULTA</span>
+            <strong>128</strong>
+            <small>ReLU · 100 352 pesos</small>
+          </div>
+          <div class="flecha" aria-hidden="true">→</div>
+          <div class="capa capa-salida">
+            <span class="capa-etiqueta">SALIDA</span>
+            <strong>10</strong>
+            <small>softmax · 1 280 pesos</small>
+          </div>
+          <div class="flecha flecha-larga" aria-hidden="true">→</div>
+          <div class="capa capa-resultado">
+            <span class="capa-etiqueta">PREDICCIÓN</span>
+            <strong id="arq-pred">7</strong>
+            <small>mayor probabilidad</small>
+          </div>
+        </div>
+
+        <div class="metricas">
+          <article class="metrica">
+            <span>Exactitud en prueba</span>
+            <strong id="m-exactitud">98,03 %</strong>
+            <small>10 000 imágenes no vistas</small>
+          </article>
+          <article class="metrica">
+            <span>F1 macro</span>
+            <strong id="m-f1">0,9802</strong>
+            <small>promedio de las 10 clases</small>
+          </article>
+          <article class="metrica">
+            <span>Mejor validación</span>
+            <strong id="m-val">98,26 %</strong>
+            <small>5 000 imágenes apartadas</small>
+          </article>
+          <article class="metrica">
+            <span>Entrenamiento</span>
+            <strong id="m-tiempo">49 s</strong>
+            <small>10 épocas en CPU</small>
+          </article>
+        </div>
+
+        <div class="graficas">
+          <figure class="panel grafica">
+            <figcaption>
+              <span>Exactitud por época</span>
+              <span class="leyenda"><i class="linea-cyan"></i> train <i class="linea-ambar"></i> validación</span>
+            </figcaption>
+            <canvas id="curvaAcc" width="760" height="250" aria-label="Curva de exactitud"></canvas>
+          </figure>
+          <figure class="panel grafica">
+            <figcaption>
+              <span>Pérdida por época</span>
+              <span class="leyenda"><i class="linea-violeta"></i> entropía cruzada</span>
+            </figcaption>
+            <canvas id="curvaPerdida" width="760" height="250" aria-label="Curva de pérdida"></canvas>
+          </figure>
+        </div>
+
+        <div class="dos-columnas">
+          <div class="panel tabla-panel">
+            <h3>Hiperparámetros</h3>
+            <table class="tabla-simple">
+              <tbody>
+                <tr><th>Entrenamiento / validación / prueba</th><td>55 000 / 5 000 / 10 000</td></tr>
+                <tr><th>Épocas</th><td>10</td></tr>
+                <tr><th>Mini-lote</th><td>32</td></tr>
+                <tr><th>Tasa de aprendizaje</th><td>0,05 · decaimiento 0,92</td></tr>
+                <tr><th>Momento</th><td>0,9</td></tr>
+                <tr><th>Regularización L2</th><td>1 × 10<sup>-4</sup></td></tr>
+                <tr><th>Inicialización</th><td>He · semilla 428</td></tr>
+                <tr><th>Activación</th><td>ReLU + softmax</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel salida-panel">
+            <h3>Salida real del entrenamiento</h3>
+            <pre id="log-entrenamiento"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion" id="resultados">
+      <div class="envoltura">
+        <p class="kicker">RESULTADOS</p>
+        <h2>98 de cada 100 dígitos, bien</h2>
+        <p class="intro">
+          La red nunca vio las 10 000 imágenes de prueba. Estos son los números
+          de esa evaluación final, con la matriz de confusión completa.
+        </p>
+
+        <div class="metricas metricas-resultados">
+          <article class="metrica">
+            <span>Predicciones correctas</span>
+            <strong id="r-aciertos">9 803</strong>
+            <small>de 10 000</small>
+          </article>
+          <article class="metrica">
+            <span>Errores</span>
+            <strong id="r-errores">197</strong>
+            <small>1,97 % del total</small>
+          </article>
+          <article class="metrica">
+            <span>Mejor clase</span>
+            <strong id="r-mejor">1 · 99,0 %</strong>
+            <small>F1 más alto</small>
+          </article>
+          <article class="metrica">
+            <span>Clase más difícil</span>
+            <strong id="r-peor">4 · 97,5 %</strong>
+            <small>F1 más bajo</small>
+          </article>
+        </div>
+
+        <div class="panel matriz-panel">
+          <div class="panel-cabeza">
+            <span>MATRIZ DE CONFUSIÓN · FILAS REALES, COLUMNAS PREDICHAS</span>
+            <span class="estado">10 × 10</span>
+          </div>
+          <div class="tabla-scroll">
+            <table class="matriz" id="matriz"></table>
+          </div>
+        </div>
+
+        <div class="dos-columnas">
+          <div class="panel tabla-panel">
+            <h3>Por clase</h3>
+            <table class="tabla-clases" id="tabla-clases"></table>
+          </div>
+          <div class="panel analisis">
+            <h3>Dónde falla</h3>
+            <p id="analisis-confusiones">
+              Los errores se concentran en trazos parecidos.
+            </p>
+            <p>
+              Son confusiones razonables: un 4 mal cerrado se parece a un 9 y un
+              3 con el trazo superior recto se acerca a un 5. El modelo no
+              “entiende” el número: aprende patrones de píxeles.
+            </p>
+            <p class="nota">
+              La validación se usó para elegir la mejor época; la prueba se
+              tocó una sola vez, al final.
+            </p>
+          </div>
+        </div>
+
+        <h3 class="titulo-galeria">Muestras de prueba</h3>
+        <p class="intro-galeria">Haz clic en una muestra para cargarla en el lienzo. Las marcadas en rojo son errores del modelo.</p>
+        <div class="galeria" id="galeria"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="pie">
+    <div class="envoltura pie-int">
+      <div>
+        <div class="marca-texto">DIGIT<span>LAB</span></div>
+        <p>Reconocimiento de dígitos manuscritos con una red neuronal implementada en Java.</p>
+      </div>
+      <div class="pie-datos">
+        <p><b>Curso</b> PIAD-428 · Artificial Intelligence with Machine Learning in Java</p>
+        <p><b>Datos</b> MNIST · LeCun, Cortes y Burges (1998)</p>
+        <p><b>Stack</b> Java 8 · HTML · CSS · JavaScript, sin dependencias</p>
+      </div>
+    </div>
+    <div class="envoltura pie-final">
+      Proyecto académico · SENATI · 2026
+    </div>
+  </footer>
+
+  <script src="modelo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

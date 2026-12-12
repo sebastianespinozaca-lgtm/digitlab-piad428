@@ -1,0 +1,44 @@
+DIGITLAB
+Reconocimiento de dígitos manuscritos con una red neuronal en Java
+PIAD-428 · Inteligencia Artificial con Machine Learning en Java · SENATI 2026
+
+QUÉ ES
+------
+Una red neuronal 784 - 128 - 10 entrenada desde cero, sin librerías de
+machine learning, para reconocer los dígitos del dataset MNIST.
+La página web permite dibujar un número y ver las probabilidades en vivo.
+
+RESULTADOS
+----------
+Exactitud en prueba: 98,03 % (9 803 de 10 000)
+F1 macro: 0,9802
+Entrenamiento: 10 épocas, unos 50 segundos en CPU
+
+CÓMO ABRIR LA DEMO
+------------------
+Opción 1: doble clic en abrir_web.bat
+Opción 2: doble clic en web\index.html
+
+Funciona sin internet. Los pesos del modelo están en web\modelo.js.
+
+CÓMO ENTRENAR (opcional)
+------------------------
+Requiere Java 8 o superior.
+
+1. java\descargar_datos.bat   (solo la primera vez)
+2. java\entrenar.bat          (entrena y actualiza la web)
+
+El repositorio ya incluye java\digitlab.jar y el modelo entrenado, así que
+no hace falta recompilar para usar la demo.
+
+CONTENIDO
+---------
+web\      página interactiva (HTML, CSS y JavaScript, sin dependencias)
+java\     motor Java: datos, red, métricas, modelo y exportador
+docs\     guion del video y presentación (PPTX y PDF)
+README.md documentación técnica completa
+
+CRÉDITOS
+--------
+Dataset MNIST: Y. LeCun, L. Cortés y C. Burges (1998).
+Proyecto académico, SENATI 2026.
